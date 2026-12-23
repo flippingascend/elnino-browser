@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Elnino Browser</title>
+<style>
+  :root{
+    --bg:#0c0804; --panel:rgba(32,22,10,.82); --line:rgba(255,180,90,.18);
+    --txt:#fff3e6; --dim:#d8b48a; --sun1:#ff9d2e; --sun2:#ff5e3a; --gold:#ffd166;
+    --good:#4ff08a; --bad:#ff5468;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex;flex-direction:column;overflow:hidden;}
+  .bg{position:fixed;inset:0;z-index:-1;background:
+    radial-gradient(1100px 520px at 80% -15%,#8a3410,transparent 55%),
+    radial-gradient(900px 520px at 10% 120%,#b5631a,transparent 55%),var(--bg);}
+  .bg::after{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,157,46,.5),transparent 70%);filter:blur(30px);
+    animation:sun 12s ease-in-out infinite}
+  @keyframes sun{50%{transform:translate(-40px,30px) scale(1.12)}}
+
+  /* toolbar */
+  .toolbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);
+    background:var(--panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:5}
+  .logo{display:flex;align-items:center;gap:10px;flex:none}
+  .logo .sun{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--gold),var(--sun2));
+    box-shadow:0 0 18px rgba(255,120,40,.6)}
+  .logo .n{font-weight:800;font-size:16px;letter-spacing:.3px;white-space:nowrap}
+  .logo .n small{display:block;font-size:10px;color:var(--dim);font-weight:600;letter-spacing:2px}
+  .navbtns{display:flex;gap:6px;flex:none}
+  .ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+    font-size:17px;color:var(--dim);background:rgba(255,180,90,.08);border:1px solid transparent}
+  .ib:hover{color:#fff;background:rgba(255,180,90,.16)} .ib:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,157,46,.5)}
+  .addr{flex:1;display:flex;align-items:center;gap:8px;background:rgba(10,7,3,.6);border:1px solid var(--line);
+    border-radius:999px;padding:4px 6px 4px 16px;min-width:0}
+  .addr .lock{color:var(--dim);font-size:13px;flex:none}
+  .addr input{flex:1;background:none;border:none;color:var(--txt);font-size:15px;outline:none;min-width:0}
+  .addr input::placeholder{color:var(--dim)}
+  .go{all:unset;cursor:pointer;flex:none;background:linear-gradient(135deg,var(--sun1),var(--sun2));
+    color:#2a1200;font-weight:800;padding:9px 18px;border-radius:999px;font-size:14px}
+  .go:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+
+  /* content */
+  .stage{flex:1;position:relative;min-height:0}
+  .home{position:absolute;inset:0;overflow:auto;padding:30px 26px}
+  .home h2{font-size:15px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin:0 0 14px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .tile{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:18px 16px;display:flex;flex-direction:column;gap:10px;transition:.13s}
+  .tile:hover,.tile:focus-visible{outline:none;transform:translateY(-4px);border-color:rgba(255,157,46,.55);
+    box-shadow:0 14px 36px rgba(180,80,20,.4)}
+  .tile .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(135deg,rgba(255,157,46,.28),rgba(255,94,58,.22));border:1px solid var(--line)}
+  .tile .t{font-weight:800;font-size:15px} .tile .u{font-size:11.5px;color:var(--dim);word-break:break-all}
+  .hint{margin-top:22px;font-size:12.5px;color:var(--dim);line-height:1.6;max-width:640px}
+  .hint b{color:var(--gold)}
+
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:none;background:#fff;display:none}
+  .framemsg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:30px;gap:14px}
+  .framemsg .big{font-size:20px;font-weight:800} .framemsg p{color:var(--dim);max-width:460px;line-height:1.6}
+  .framemsg .openfull{all:unset;cursor:pointer;background:linear-gradient(135deg,var(--sun1),var(--sun2));
+    color:#2a1200;font-weight:800;padding:13px 26px;border-radius:12px;font-size:16px}
+  .loading{position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--sun2));
+    transition:width .2s;z-index:6}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="toolbar">
+  <div class="logo"><div class="sun"></div><div class="n">Elnino Browser<small>FW 14.23</small></div></div>
+  <div class="navbtns">
+    <button class="ib" id="back" title="Back" aria-label="Back">‹</button>
+    <button class="ib" id="fwd" title="Forward" aria-label="Forward">›</button>
+    <button class="ib" id="reload" title="Reload" aria-label="Reload">↻</button>
+    <button class="ib" id="home" title="Home" aria-label="Home">⌂</button>
+  </div>
+  <form class="addr" id="addrform">
+    <span class="lock" id="lock">🔎</span>
+    <input id="url" placeholder="Search or type a web address" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off">
+    <button class="go" type="submit">Go</button>
+  </form>
+  <button class="ib" id="star" title="Bookmark this page" aria-label="Bookmark">★</button>
+</div>
+
+<div class="loading" id="loading"></div>
+<div class="stage">
+  <div class="home" id="homeview">
+    <h2>Bookmarks</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="hint">
+      Type a web address and hit <b>Go</b> — pages open right here. Some big sites
+      (Google, YouTube, etc.) refuse to load inside another page; for those you'll get an
+      <b>Open full-screen</b> button that hands off to the real browser view. Your bookmarks
+      are saved on this console.
+    </div>
+  </div>
+  <iframe id="frame" referrerpolicy="no-referrer"></iframe>
+  <div class="framemsg" id="framemsg">
+    <div class="big">This site won't load framed</div>
+    <p id="frameurl"></p>
+    <button class="openfull" id="openfull">Open full-screen ↗</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DEFAULTS = [
+    {t:"Payload Page", u:"index.html", ic:"🎮"},
+    {t:"GitHub",       u:"https://github.com", ic:"🐙"},
+    {t:"DuckDuckGo",   u:"https://lite.duckduckgo.com/lite/", ic:"🦆"},
+    {t:"Google",       u:"https://www.google.com", ic:"🔍"},
+    {t:"YouTube",      u:"https://m.youtube.com", ic:"▶"},
+    {t:"Wikipedia",    u:"https://en.m.wikipedia.org", ic:"📖"}
+  ];
+  var LS="elnino_bookmarks";
+  function loadBm(){ try{ return JSON.parse(localStorage.getItem(LS))||DEFAULTS.slice(); }catch(e){ return DEFAULTS.slice(); } }
+  function saveBm(b){ try{ localStorage.setItem(LS, JSON.stringify(b)); }catch(e){} }
+  var bm = loadBm();
+
+  var frame=document.getElementById('frame'), home=document.getElementById('homeview'),
+      msg=document.getElementById('framemsg'), urlIn=document.getElementById('url'),
+      loading=document.getElementById('loading');
+  var hist=[], hi=-1, loadTimer=null;
+
+  function normalize(s){
+    s=(s||"").trim(); if(!s) return "";
+    if(/^[a-z]+:\/\//i.test(s)) return s;                 // already has scheme
+    if(/^[^\s.]+\.[^\s]{2,}(\/.*)?$/.test(s) || s.indexOf("localhost")===0 || /^\d+\.\d+\.\d+\.\d+/.test(s))
+      return "https://"+s;                                 // looks like a domain
+    return "https://lite.duckduckgo.com/lite/?q="+encodeURIComponent(s); // search
+  }
+  function showHome(){ home.style.display="block"; frame.style.display="none"; msg.style.display="none"; urlIn.value=""; }
+  function go(raw, push){
+    var u=normalize(raw); if(!u) return;
+    home.style.display="none"; msg.style.display="none"; frame.style.display="block";
+    urlIn.value=u; urlIn.blur();
+    loading.style.width="18%"; setTimeout(function(){loading.style.width="70%";},120);
+    clearTimeout(loadTimer);
+    loadTimer=setTimeout(function(){ showFrameFail(u); }, 4500); // likely blocked if no load by now
+    frame.src=u;
+    if(push!==false){ hist=hist.slice(0,hi+1); hist.push(u); hi=hist.length-1; }
+  }
+  function showFrameFail(u){
+    frame.style.display="none"; msg.style.display="flex";
+    document.getElementById('frameurl').textContent=u;
+    document.getElementById('openfull').onclick=function(){ location.href=u; };
+    loading.style.width="0";
+  }
+  frame.addEventListener('load', function(){
+    clearTimeout(loadTimer);
+    loading.style.width="100%"; setTimeout(function(){loading.style.width="0";},350);
+    // can't read cross-origin; if it framed, we're good. (blocked frames usually never fire load)
+  });
+
+  document.getElementById('addrform').addEventListener('submit', function(e){ e.preventDefault(); go(urlIn.value,true); });
+  document.getElementById('back').onclick=function(){ if(hi>0){ hi--; go(hist[hi],false);} else showHome(); };
+  document.getElementById('fwd').onclick=function(){ if(hi<hist.length-1){ hi++; go(hist[hi],false);} };
+  document.getElementById('reload').onclick=function(){ if(hi>=0) go(hist[hi],false); };
+  document.getElementById('home').onclick=showHome;
+  document.getElementById('star').onclick=function(){
+    var u=hist[hi]; if(!u) return;
+    if(!bm.some(function(b){return b.u===u;})){ bm.push({t:u.replace(/^https?:\/\//,'').slice(0,22), u:u, ic:"⭐"}); saveBm(bm); renderTiles(); }
+  };
+
+  function renderTiles(){
+    var box=document.getElementById('tiles'); box.innerHTML="";
+    bm.forEach(function(b){
+      var el=document.createElement('button'); el.className="tile";
+      el.innerHTML='<div class="ic">'+b.ic+'</div><div class="t">'+b.t+'</div><div class="u">'+b.u+'</div>';
+      el.onclick=function(){ go(b.u,true); };
+      box.appendChild(el);
+    });
+  }
+  renderTiles(); showHome();
+})();
+</script>
+</body>
+</html>
