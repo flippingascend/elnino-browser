@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PS5 Payloads · 14.23</title>
+<style>
+  :root{
+    --txt:#eef2ff; --dim:#9fb0e0; --line:rgba(150,170,230,.16);
+    --v1:#7b5cff; --v2:#5b43e0; --t2:#20c6c0;
+    --good:#4ff08a; --bad:#ff5468;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#070a14;color:var(--txt);
+    font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+  .bg{position:fixed;inset:0;z-index:-1;background:
+    radial-gradient(1000px 520px at 82% -12%,#3a2b7a,transparent 55%),
+    radial-gradient(900px 520px at -8% 28%,#0e4f6b,transparent 55%),
+    radial-gradient(760px 520px at 60% 112%,#5a2a6b,transparent 55%),#070a14;}
+  .bg::after{content:"";position:absolute;inset:0;opacity:.5;
+    background:radial-gradient(1000px 520px at 82% -12%,rgba(123,92,255,.25),transparent 55%);
+    animation:breathe 14s ease-in-out infinite;}
+  @keyframes breathe{50%{opacity:.85;transform:scale(1.05)}}
+
+  .shell{display:flex;min-height:100vh}
+  /* rail */
+  .rail{width:240px;flex:none;padding:26px 16px;border-right:1px solid var(--line);
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;animation:fade .5s ease both}
+  .brand .l{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(135deg,var(--v1),var(--t2));box-shadow:0 8px 22px rgba(123,92,255,.45)}
+  .brand .n{font-weight:800;font-size:17px}.brand .f{font-size:11.5px;color:var(--dim)}
+  .nav{display:flex;flex-direction:column;gap:5px}
+  .nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:12px 13px;
+    border-radius:12px;color:var(--dim);font-size:14.5px;font-weight:700;transition:.13s;
+    border:1px solid transparent}
+  .nav button .ic{font-size:17px;width:20px;text-align:center}
+  .nav button .d{margin-left:auto;font-size:11.5px;color:var(--dim);background:rgba(150,170,230,.12);
+    padding:2px 8px;border-radius:999px;min-width:26px;text-align:center}
+  .nav button:hover{color:#fff;background:rgba(150,170,230,.08)}
+  .nav button.on{background:rgba(123,92,255,.2);color:#fff;border-color:rgba(123,92,255,.45);
+    box-shadow:0 6px 20px rgba(90,60,200,.3)}
+  .nav button.on .d{background:rgba(123,92,255,.35);color:#fff}
+  .nav button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(123,92,255,.5)}
+  .railfoot{margin-top:auto;font-size:12px;color:var(--dim);line-height:1.7;padding-top:18px;
+    border-top:1px solid var(--line)}
+  .railfoot .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px}
+  .railfoot .dot.ok{background:var(--good);box-shadow:0 0 8px var(--good)} .railfoot .dot.no{background:var(--bad)}
+
+  /* main */
+  .main{flex:1;padding:28px 32px 60px;min-width:0}
+  .bar{display:flex;align-items:center;gap:14px;margin-bottom:24px;animation:fade .55s .05s ease both}
+  .bar h1{font-size:25px;font-weight:800}
+  .bar .count{font-size:13px;color:var(--dim);background:rgba(150,170,230,.1);padding:5px 12px;border-radius:999px}
+  .search{margin-left:auto;background:rgba(20,28,52,.6);border:1px solid var(--line);
+    border-radius:13px;padding:12px 16px;color:#fff;width:280px;font-size:14.5px}
+  .search::placeholder{color:var(--dim)} .search:focus{outline:none;border-color:rgba(123,92,255,.6);
+    box-shadow:0 0 0 3px rgba(123,92,255,.25)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .card{background:rgba(22,28,50,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:18px;padding:18px;transition:.14s;position:relative;
+    opacity:0;transform:translateY(14px);animation:rise .5s ease forwards}
+  .card:hover{transform:translateY(-4px);border-color:rgba(123,92,255,.55);
+    box-shadow:0 16px 44px rgba(90,60,200,.35)}
+  .chip{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;font-size:27px;margin-bottom:14px;
+    background:linear-gradient(135deg,rgba(123,92,255,.3),rgba(32,198,192,.25));border:1px solid rgba(150,170,230,.2)}
+  .card .tag{font-size:11px;color:#8ff3e0;font-weight:800;letter-spacing:1px}
+  .card h3{font-size:18px;font-weight:800;margin:3px 0 0}
+  .card p{color:var(--dim);font-size:13px;line-height:1.5;margin:8px 0 14px;min-height:40px}
+  .launch{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(135deg,var(--v1),var(--v2));border-radius:12px;padding:12px 16px;
+    font-weight:800;font-size:14.5px;position:relative;overflow:hidden}
+  .launch:hover{filter:brightness(1.08)} .launch:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+  .launch .arr{transition:transform .15s} .launch:hover .arr{transform:translateX(4px)}
+  .launch.busy{pointer-events:none;color:transparent}
+  .launch.busy::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;
+    border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+  .launch.ok{background:linear-gradient(135deg,#2bbf6b,#179a56)} .launch.err{background:linear-gradient(135deg,#d64356,#a32d2d)}
+  .card.hidden{display:none}
+
+  @keyframes rise{to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (max-width:720px){ .rail{width:76px} .brand .n,.brand .f,.nav button span.lbl,.railfoot{display:none}
+    .nav button{justify-content:center} .nav button .d{margin:0} .search{width:160px} }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><div class="l">🎮</div><div><div class="n">Payloads</div><div class="f" id="brandfw">FW 14.23</div></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="railfoot">
+      <div><span class="dot" id="dHost"></span><span id="hostInfo">…</span></div>
+      <div><span class="dot" id="dLoader"></span><span id="loaderInfo">…</span></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="bar">
+      <h1 id="catTitle">All payloads</h1>
+      <span class="count" id="count">0</span>
+      <input class="search" id="search" placeholder="Search payloads…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var cfg = window.HOST_CONFIG || {};
+  var fw = cfg.TARGET_FW || "14.23";
+  document.getElementById('brandfw').textContent = "FW " + fw + (cfg.JB_NAME ? " · "+cfg.JB_NAME : "");
+
+  var CATMETA = {
+    loader:{label:"Loaders",icon:"⚡"}, server:{label:"Servers",icon:"📡"},
+    app:{label:"Apps",icon:"🎮"}, dev:{label:"Dev",icon:"🧬"}, tool:{label:"Tools",icon:"🧰"}
+  };
+  var defIcon = {loader:"⚡",server:"📡",app:"🎮",dev:"🧬",tool:"🧰"};
+  var list = cfg.PAYLOADS || [];
+
+  // host / loader status
+  document.getElementById('hostInfo').textContent = location.host || "(file)";
+  document.getElementById('dHost').className = location.protocol==="http:" ? "dot ok":"dot no";
+  var hookName = cfg.LOADER_HOOK || "loadPayload";
+  function getHook(){ return (typeof cfg.loadPayload==="function") ? cfg.loadPayload : window[hookName]; }
+  var hasHook = (typeof getHook()==="function");
+  document.getElementById('loaderInfo').textContent = hasHook ? hookName+"()" : "verify mode";
+  document.getElementById('dLoader').className = hasHook ? "dot ok":"dot no";
+
+  // build category rail (All + each cat present, in a fixed order)
+  var order = ["loader","server","app","dev","tool"];
+  var present = order.filter(function(c){ return list.some(function(p){return (p.cat||"tool")===c;}); });
+  var nav = document.getElementById('nav');
+  function navBtn(cat,label,icon,n){
+    var b=document.createElement('button'); b.dataset.cat=cat;
+    b.innerHTML='<span class="ic">'+icon+'</span><span class="lbl">'+label+'</span><span class="d">'+n+'</span>';
+    b.onclick=function(){ setCat(cat); };
+    nav.appendChild(b); return b;
+  }
+  navBtn("all","All","▦",list.length);
+  present.forEach(function(c){ navBtn(c, CATMETA[c].label, CATMETA[c].icon,
+    list.filter(function(p){return (p.cat||"tool")===c;}).length); });
+
+  // render cards
+  var grid = document.getElementById('grid');
+  var cards = [];
+  list.forEach(function(p,i){
+    var cat=p.cat||"tool";
+    var card=document.createElement('div'); card.className="card"; card.dataset.cat=cat;
+    card.dataset.q=(p.name+" "+(p.desc||"")+" "+(p.tag||"")).toLowerCase();
+    card.style.animationDelay=(i*45)+"ms";
+    var b=document.createElement('button'); b.className="launch";
+    b.innerHTML='<span>Launch</span><span class="arr">▶</span>';
+    b.onclick=function(){ launch(p,b); };
+    card.innerHTML='<div class="chip">'+(p.icon||defIcon[cat]||"📦")+'</div>'+
+      '<div class="tag">'+((p.tag||CATMETA[cat]&&CATMETA[cat].label||cat)+'').toUpperCase()+'</div>'+
+      '<h3>'+p.name+'</h3><p>'+(p.desc||'')+'</p>';
+    card.appendChild(b);
+    grid.appendChild(card); cards.push(card);
+  });
+  if(!list.length){ grid.innerHTML='<div class="card" style="opacity:1;transform:none">'+
+    '<h3>No payloads</h3><p>Add entries to PAYLOADS in config.js and drop the .elf files in payloads/.</p></div>'; }
+
+  // launch logic
+  function launch(p,btn){
+    if(btn.classList.contains('busy'))return;
+    btn.classList.remove('ok','err'); btn.classList.add('busy');
+    var finish=function(ok){ btn.classList.remove('busy'); btn.classList.add(ok?'ok':'err');
+      btn.querySelector('span').textContent = ok?"Launched":"Failed";
+      setTimeout(function(){ btn.classList.remove('ok','err'); btn.querySelector('span').textContent="Launch"; },2200); };
+    try{
+      var fn=getHook();
+      if(typeof fn==="function"){ fn(p.path,p); setTimeout(function(){finish(true);},650); }
+      else { fetch(p.path,{cache:"no-store"}).then(function(r){ finish(r.ok); })
+             .catch(function(){ finish(false); }); }
+    }catch(e){ finish(false); }
+  }
+
+  // filter + search
+  var activeCat="all", q="";
+  function apply(){
+    var shown=0;
+    cards.forEach(function(c){
+      var ok=(activeCat==="all"||c.dataset.cat===activeCat)&&(!q||c.dataset.q.indexOf(q)>=0);
+      c.classList.toggle('hidden',!ok); if(ok)shown++;
+    });
+    document.getElementById('count').textContent=shown;
+  }
+  function setCat(cat){
+    activeCat=cat;
+    Array.prototype.forEach.call(nav.children,function(b){ b.classList.toggle('on',b.dataset.cat===cat); });
+    document.getElementById('catTitle').textContent = cat==="all" ? "All payloads"
+      : (CATMETA[cat]?CATMETA[cat].label:cat);
+    apply();
+  }
+  document.getElementById('search').addEventListener('input',function(e){ q=e.target.value.toLowerCase(); apply(); });
+  setCat("all");
+})();
+</script>
+</body>
+</html>

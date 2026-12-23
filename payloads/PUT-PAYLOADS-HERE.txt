@@ -1,0 +1,16 @@
+Drop your .elf payloads in THIS folder. Names must match config.js exactly.
+
+Matching the current config.js list:
+  pldmgr.elf       Payload Manager
+  etahen.elf       etaHEN
+  elfldr.elf       Elf Loader
+  ftp.elf          FTP Server
+  klogsrv.elf      Klog Server
+  shsrv.elf        Shell Server
+  websrv.elf       Web Server
+  itemzflow.elf    ItemzFlow
+  kdump.elf        Kernel Dumper
+  toolbox.elf      Info / Toolbox
+
+Don't have one of these? Just delete that entry from config.js.
+Have others that work? Add them to the PAYLOADS array in config.js.
