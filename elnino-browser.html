@@ -425,6 +425,10 @@
   if(!settings.jbLogo){ bm=bm.map(function(b){ return /breadjs|elnino/.test(b.url)?
     {name:b.name,url:b.url,brand:"elninojb",pinned:b.pinned}:b; });
     settings.jbLogo=true; save(LS.bm,bm); save(LS.set,settings); }
+  // one-time: drop the retired Payload Page + Elnino JB tiles from saved bookmarks
+  if(!settings.rmLegacy2){ bm=bm.filter(function(b){
+    return !(b.url==="index.html"||/breadjs\.github\.io\/elnino/.test(b.url)||b.name==="Payload Page"||b.name==="Elnino JB"); });
+    settings.rmLegacy2=true; save(LS.bm,bm); save(LS.set,settings); }
   var history=load(LS.hist,[]);
   var ENGINES={ddg:{n:"DuckDuckGo",q:"https://duckduckgo.com/?q="},google:{n:"Google",q:"https://www.google.com/search?q="},
     bing:{n:"Bing",q:"https://www.bing.com/search?q="},brave:{n:"Brave",q:"https://search.brave.com/search?q="}};
